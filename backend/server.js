@@ -1,0 +1,3 @@
+import dotenv from 'dotenv';import {fileURLToPath} from 'node:url';dotenv.config({path:fileURLToPath(new URL('./.env',import.meta.url))});
+if(!process.env.MONGO_URI||!process.env.JWT_SECRET||process.env.JWT_SECRET.length<32||process.env.JWT_SECRET.startsWith('replace-')){console.error('Cấu hình backend/.env và JWT_SECRET ngẫu nhiên tối thiểu 32 ký tự.');process.exit(1);}
+try{const {connectDB}=await import('./config/db.js');await connectDB();const models=await import('./models/index.js');await Promise.all(Object.values(models).map(m=>m.init()));const {app}=await import('./app.js');app.listen(Number(process.env.PORT||5000),()=>console.log('Online Classroom API đang chạy.'));}catch(e){console.error('Không thể khởi động:',e.message);process.exit(1);}

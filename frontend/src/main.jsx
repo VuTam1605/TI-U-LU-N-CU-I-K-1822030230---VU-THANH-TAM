@@ -1,0 +1,1 @@
+import React from 'react';import {createRoot} from 'react-dom/client';import {AuthProvider} from './context/Auth';import App from './App';import './style.css';createRoot(document.getElementById('root')).render(<AuthProvider><App/></AuthProvider>);

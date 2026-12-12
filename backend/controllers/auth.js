@@ -1,0 +1,6 @@
+import bcrypt from 'bcryptjs';import jwt from 'jsonwebtoken';import {User} from '../models/index.js';import {fail} from '../middleware/auth.js';
+export const publicUser=u=>({_id:u._id,name:u.name,email:u.email,role:u.role,locked:u.locked});
+const session=u=>({user:publicUser(u),token:jwt.sign({},process.env.JWT_SECRET,{subject:String(u._id),expiresIn:'8h',algorithm:'HS256'})});
+export async function register(req,res){const {name,email,password}=req.body;if(typeof name!=='string'||typeof email!=='string'||typeof password!=='string'||password.length<8||Buffer.byteLength(password)>72)throw fail(400,'Nhập tên, email hợp lệ và mật khẩu từ 8 ký tự (tối đa 72 byte).');const u=await User.create({name,email,passwordHash:await bcrypt.hash(password,12),role:'student'});res.status(201).json(session(u));}
+export async function login(req,res){const {email,password}=req.body;if(typeof email!=='string'||typeof password!=='string'||Buffer.byteLength(password)>72)throw fail(400,'Thông tin không hợp lệ.');const u=await User.findOne({email:email.trim().toLowerCase()}).select('+passwordHash');if(!u||!await bcrypt.compare(password,u.passwordHash))throw fail(401,'Email hoặc mật khẩu không chính xác.');if(u.locked)throw fail(403,'Tài khoản đã bị khóa.');res.json(session(u));}
+export const me=(req,res)=>res.json(publicUser(req.user));

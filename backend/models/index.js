@@ -1,0 +1,14 @@
+import mongoose from 'mongoose';
+const {Schema,model}=mongoose;
+const ref=(name,required=true)=>({type:Schema.Types.ObjectId,ref:name,required});
+const str=(max,required=true)=>({type:String,trim:true,required,maxlength:max});
+const opts={timestamps:true};
+const user=new Schema({name:str(100),email:{...str(254),lowercase:true,unique:true,match:/^[^\s@]+@[^\s@]+\.[^\s@]+$/},passwordHash:{type:String,required:true,select:false},role:{type:String,enum:['admin','teacher','student'],default:'student'},locked:{type:Boolean,default:false}},opts);
+const category=new Schema({name:{...str(100),unique:true},description:str(500,false)},opts);
+const course=new Schema({title:str(150),description:str(3000),teacher:ref('User'),category:ref('Category'),status:{type:String,enum:['open','closed'],default:'open'}},opts);
+const enrollment=new Schema({course:ref('Course'),student:ref('User'),completedMaterials:[{type:Schema.Types.ObjectId,ref:'Material'}]},opts); enrollment.index({course:1,student:1},{unique:true});
+const file=new Schema({storedName:String,originalName:String,mime:String,size:Number},{_id:false});
+const material=new Schema({course:ref('Course'),title:str(150),type:{type:String,enum:['pdf','video','reading'],required:true},content:str(12000,false),file},opts);
+const assignment=new Schema({course:ref('Course'),title:str(150),description:str(5000),dueDate:{type:Date,required:true},maxScore:{type:Number,min:1,max:100,default:10}},opts);
+const submission=new Schema({assignment:ref('Assignment'),student:ref('User'),text:str(12000,false),file,score:{type:Number,min:0,default:null},feedback:str(3000,false),gradedAt:Date},opts); submission.index({assignment:1,student:1},{unique:true});
+export const User=model('User',user), Category=model('Category',category), Course=model('Course',course), Enrollment=model('Enrollment',enrollment), Material=model('Material',material), Assignment=model('Assignment',assignment), Submission=model('Submission',submission);

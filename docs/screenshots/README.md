@@ -1,0 +1,2 @@
+# Ảnh giao diện minh họa
+Các ảnh PNG được chụp từ trình duyệt khi render chính các component trình bày trong `frontend/src/components/Views.jsx` và CSS dự án bằng dữ liệu fixture offline (môi trường có React cũ để render trình bày; ứng dụng chính yêu cầu React 18). Không có API, JWT hoặc MongoDB tham gia trong quá trình chụp. Không dùng ảnh này làm bằng chứng đã kiểm thử hệ thống tích hợp. Thay bằng ảnh thực tế sau khi chạy ứng dụng.
